@@ -3,14 +3,32 @@ import 'package:flutter/material.dart';
 class StoryListWidget extends StatelessWidget {
   final ValueChanged<String> onStoryTap;
 
-  const StoryListWidget({super.key, required this.onStoryTap});
+  const StoryListWidget({
+    super.key,
+    required this.onStoryTap,
+  });
 
   final List<Map<String, dynamic>> stories = const [
-    {'name': 'Your Story', 'color': Color(0xFFFFD464)},
-    {'name': 'Garini', 'color': Color(0xFFFF5E5E)},
-    {'name': 'Celine', 'color': Color(0xFFE23C64)},
-    {'name': 'Felicia', 'color': Color(0xFFFFD464)},
-    {'name': 'Frans', 'color': Color(0xFFB0183D)},
+    {
+      'name': 'Your Story',
+      'image': 'assets/images/stories/your_story.png',
+    },
+    {
+      'name': 'Garini',
+      'image': 'assets/images/stories/garini.png',
+    },
+    {
+      'name': 'Celine',
+      'image': 'assets/images/stories/celine.png',
+    },
+    {
+      'name': 'Felicia',
+      'image': 'assets/images/stories/felicia.png',
+    },
+    {
+      'name': 'Frans',
+      'image': 'assets/images/stories/frans.png',
+    },
   ];
 
   @override
@@ -23,6 +41,7 @@ class StoryListWidget extends StatelessWidget {
         itemBuilder: (context, index) {
           final story = stories[index];
           final name = story['name'] as String;
+          final image = story['image'] as String;
 
           return Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -41,12 +60,8 @@ class StoryListWidget extends StatelessWidget {
                     ),
                     child: CircleAvatar(
                       radius: 27,
-                      backgroundColor: story['color'] as Color,
-                      child: Icon(
-                        index == 0 ? Icons.add : Icons.person,
-                        color: Colors.white,
-                        size: 27,
-                      ),
+                      backgroundColor: const Color(0xFFFFD464),
+                      backgroundImage: AssetImage(image),
                     ),
                   ),
                   const SizedBox(height: 6),

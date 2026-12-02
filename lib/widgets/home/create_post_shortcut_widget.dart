@@ -63,8 +63,10 @@ class CreatePostShortcutWidget extends StatelessWidget {
           Row(
             children: [
               const CircleAvatar(
-                backgroundColor: AppColors.yellow,
-                child: Icon(Icons.person, color: AppColors.burgundy),
+                radius: 22,
+                backgroundImage: AssetImage(
+                  'assets/images/stories/create_post_otter.png',
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
