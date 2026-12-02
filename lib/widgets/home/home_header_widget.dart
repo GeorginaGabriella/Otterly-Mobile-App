@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_constants.dart';
+
 class HomeHeaderWidget extends StatelessWidget {
   final String userName;
+  final String avatarAsset;
   final VoidCallback? onNotificationTap;
 
   const HomeHeaderWidget({
     super.key,
     required this.userName,
+    this.avatarAsset = AppConstants.otterMascotAvatarPath,
     this.onNotificationTap,
   });
 
@@ -14,10 +18,23 @@ class HomeHeaderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const CircleAvatar(
-          radius: 23,
-          backgroundColor: Color(0xFFFFD464),
-          child: Icon(Icons.pets, color: Color(0xFFB0183D), size: 27),
+        CircleAvatar(
+          radius: 25,
+          backgroundColor: const Color(0xFFFFD464),
+          child: ClipOval(
+            child: Image.asset(
+              avatarAsset,
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(
+                Icons.pets,
+                color: Color(0xFFB0183D),
+                size: 27,
+              ),
+            ),
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -26,7 +43,10 @@ class HomeHeaderWidget extends StatelessWidget {
             children: [
               const Text(
                 'Good morning,',
-                style: TextStyle(color: Color(0xFF8B7479), fontSize: 12),
+                style: TextStyle(
+                  color: Color(0xFF8B7479),
+                  fontSize: 12,
+                ),
               ),
               Text(
                 userName,

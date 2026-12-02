@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
+import '../core/app_constants.dart';
 
 class AvatarSelector extends StatelessWidget {
   final String selectedAvatar;
@@ -12,9 +13,10 @@ class AvatarSelector extends StatelessWidget {
   });
 
   static const List<String> avatars = [
-    'assets/images/otter_pink.png',
-    'assets/images/otter_blue.png',
-  ];
+  AppConstants.otterMascotAvatarPath,
+  AppConstants.pinkAvatarPath,
+  AppConstants.blueAvatarPath,
+];
 
   @override
   Widget build(BuildContext context) {

@@ -8,6 +8,7 @@ import '../../widgets/otter_logo_widget.dart';
 import '../../widgets/social_background.dart';
 import '../../services/auth_service.dart';
 import 'login_screen.dart';
+import '../../core/app_constants.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -31,8 +32,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _selectedProgram;
   String? _selectedYear;
 
-  String _selectedAvatar = 'assets/images/otter_pink.png';
-
+String _selectedAvatar = AppConstants.otterMascotAvatarPath;
   bool _acceptedTerms = false;
   bool _isLoading = false;
 

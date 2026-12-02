@@ -376,6 +376,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               HomeHeaderWidget(
                 userName: displayName,
+                avatarAsset: currentUser?.avatar ??
+                    AppConstants.otterMascotAvatarPath,
                 onNotificationTap: () => _showSavedPosts(saved),
               ),
 
