@@ -28,9 +28,21 @@ class SocialProfileState {
       .where((s) => s.friendshipStatus == FriendshipStatus.friends)
       .toList();
 
-  List<StudentProfileModel> get incomingRequests => students
+  List<StudentProfileModel> get _allIncomingRequests => students
       .where((s) => s.friendshipStatus == FriendshipStatus.requestedReceived)
       .toList();
+
+  /// Incoming requests the user should see. When "Friend Requests from
+  /// Mutuals Only" is enabled, requests from students who share no mutual
+  /// friends are filtered out.
+  List<StudentProfileModel> get incomingRequests {
+    final all = _allIncomingRequests;
+    if (!privacy.allowRequestsFromMutualsOnly) return all;
+    return all.where((s) => mutualFriendsFor(s).isNotEmpty).toList();
+  }
+
+  int get hiddenIncomingRequestsCount =>
+      _allIncomingRequests.length - incomingRequests.length;
 
   List<StudentProfileModel> get sentRequests => students
       .where((s) => s.friendshipStatus == FriendshipStatus.requestedSent)
@@ -86,6 +98,30 @@ class SocialProfileState {
 
   List<ProfilePostItem> postsForStudent(String studentId) =>
       posts.where((post) => post.authorId == studentId).toList();
+
+  /// Posts the active user is allowed to see, matched against [rawQuery]
+  /// (content, author, category, or location). Respects blocks, private
+  /// accounts, and post audience.
+  List<ProfilePostItem> searchPosts(String rawQuery) {
+    final query = rawQuery.trim().toLowerCase();
+    return posts.where((post) {
+      if (!post.isOwnPost) {
+        final author = findStudentById(post.authorId);
+        if (author != null) {
+          final isFriend = author.friendshipStatus == FriendshipStatus.friends;
+          if (author.friendshipStatus == FriendshipStatus.blocked) return false;
+          if (author.isPrivate && !isFriend) return false;
+          if (post.audience == 'Only Me') return false;
+          if (post.audience == 'Friends' && !isFriend) return false;
+        }
+      }
+      if (query.isEmpty) return true;
+      return post.content.toLowerCase().contains(query) ||
+          post.authorName.toLowerCase().contains(query) ||
+          post.category.toLowerCase().contains(query) ||
+          (post.location?.toLowerCase().contains(query) ?? false);
+    }).toList();
+  }
 
   List<StudentProfileModel> mutualFriendsFor(StudentProfileModel target) {
     final connectedIds = friends.map((f) => f.id).toSet();

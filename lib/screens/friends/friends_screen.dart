@@ -441,7 +441,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                 ),
               ),
               Text(
-                '${directory.length} students',
+                '${directory.length} student${directory.length == 1 ? '' : 's'}',
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -531,18 +531,20 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.group_outlined,
                     size: 18,
                     color: AppColors.burgundy,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Mutual-friends filter is active in Privacy Settings.',
-                      style: TextStyle(
+                      state.hiddenIncomingRequestsCount > 0
+                          ? 'Mutuals-only filter is on: hiding ${state.hiddenIncomingRequestsCount} request${state.hiddenIncomingRequestsCount > 1 ? 's' : ''} from students with no mutual friends.'
+                          : 'Mutuals-only filter is on: only students with mutual friends can send you requests.',
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.burgundy,
@@ -741,7 +743,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen>
               ),
             ),
             Text(
-              '${friends.length} friends',
+              '${friends.length} friend${friends.length == 1 ? '' : 's'}',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
