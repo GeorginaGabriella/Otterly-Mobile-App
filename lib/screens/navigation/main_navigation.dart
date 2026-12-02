@@ -6,9 +6,11 @@ import '../../core/app_constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/social_profile_provider.dart';
 import '../../widgets/media/post_composer_sheet.dart';
+import '../activity/activity_screen.dart';
 import '../friends/friends_screen.dart';
 import '../home/home_screen.dart';
 import '../profile/profile_screen.dart';
+import '../search/search_screen.dart';
 
 class MainNavigation extends ConsumerStatefulWidget {
   const MainNavigation({super.key});
@@ -42,9 +44,6 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-
-      // AppBar disembunyikan pada Home karena HomeScreen
-      // sudah memiliki tampilan header sendiri.
       appBar: _selectedIndex == 0
           ? null
           : AppBar(
@@ -70,47 +69,51 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
                 ],
               ],
             ),
-
-      // Tampilkan HomeScreen Garini ketika tab Home dipilih,
-      // PostComposerSheet pada tab Create,
-      // dan ProfileScreen Felicia ketika tab Profile dipilih.
       body: _selectedIndex == 0
           ? const HomeScreen()
-          : _selectedIndex == 2
-              ? PostComposerSheet(
-                  authorName: user?.fullName ?? 'Otter Friend',
-                  authorAvatar: user?.avatar ?? AppConstants.pinkAvatarPath,
-                  asFullPage: true,
-                  onPublish: (result) async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final activeUser = user ?? buildFallbackDemoUser();
-                    await ref
-                        .read(socialProfileProvider.notifier)
-                        .addProfilePost(
-                          author: activeUser,
-                          category: result.category,
-                          content: result.content,
-                          location: result.location,
-                          audience: result.audience,
-                          imagePaths: result.imagePaths,
-                          videoPath: result.videoPath,
-                        );
-                    if (!mounted) return;
-                    setState(() {
-                      _selectedIndex = 0;
-                    });
-                    messenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Postingan berhasil dipublikasikan!'),
-                        backgroundColor: AppColors.success,
-                      ),
-                    );
-                  },
-                )
-              : _selectedIndex == 4
-                  ? const ProfileScreen(showAppBar: false)
-                  : _buildPlaceholder(user),
+          : _selectedIndex == 1
+              ? const SearchScreen()
+              : _selectedIndex == 2
+                  ? PostComposerSheet(
+                      authorName: user?.fullName ?? 'Otter Friend',
+                      authorAvatar:
+                          user?.avatar ?? AppConstants.pinkAvatarPath,
+                      asFullPage: true,
+                      onPublish: (result) async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final activeUser = user ?? buildFallbackDemoUser();
 
+                        await ref
+                            .read(socialProfileProvider.notifier)
+                            .addProfilePost(
+                              author: activeUser,
+                              category: result.category,
+                              content: result.content,
+                              location: result.location,
+                              audience: result.audience,
+                              imagePaths: result.imagePaths,
+                              videoPath: result.videoPath,
+                            );
+
+                        if (!mounted) return;
+
+                        setState(() {
+                          _selectedIndex = 0;
+                        });
+
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Postingan berhasil dipublikasikan!',
+                            ),
+                            backgroundColor: AppColors.success,
+                          ),
+                        );
+                      },
+                    )
+                  : _selectedIndex == 3
+                      ? const ActivityScreen()
+                      : const ProfileScreen(showAppBar: false),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -186,7 +189,10 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
                   color: AppColors.pink,
                   shape: BoxShape.circle,
                 ),
-                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                constraints: const BoxConstraints(
+                  minWidth: 16,
+                  minHeight: 16,
+                ),
                 child: Text(
                   '$pendingCount',
                   textAlign: TextAlign.center,
@@ -203,7 +209,6 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
     );
   }
 
-  // Placeholder untuk halaman yang belum diintegrasikan.
   Widget _buildPlaceholder(user) {
     return Center(
       child: Padding(
@@ -211,10 +216,12 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(_icons[_selectedIndex], size: 65, color: AppColors.pink),
-
+            Icon(
+              _icons[_selectedIndex],
+              size: 65,
+              color: AppColors.pink,
+            ),
             const SizedBox(height: 20),
-
             const Text(
               'Welcome to Otter.ly!',
               style: TextStyle(
@@ -223,22 +230,22 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
                 color: AppColors.burgundy,
               ),
             ),
-
             const SizedBox(height: 10),
-
             Text(
               user == null
                   ? 'Welcome to ${_titles[_selectedIndex]}'
                   : 'Hello, ${user.fullName}!',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+              ),
             ),
-
             const SizedBox(height: 12),
-
             Text(
               '${_titles[_selectedIndex]} page is ready.',
-              style: const TextStyle(color: AppColors.textDark),
+              style: const TextStyle(
+                color: AppColors.textDark,
+              ),
             ),
           ],
         ),
@@ -279,9 +286,10 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
 
                 if (!mounted) return;
 
-                Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil('/', (route) => false);
+                Navigator.of(context).pushNamedAndRemoveUntil(
+                  '/',
+                  (route) => false,
+                );
               },
               child: const Text('Logout'),
             ),
