@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_colors.dart';
 import '../../models/event_data.dart';
 import '../../models/event_model.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/event_registration_provider.dart';
 import '../../widgets/events/calendar_widget.dart';
 import '../../widgets/events/event_card_widget.dart';
 import '../../widgets/events/event_category_widget.dart';
 import '../../widgets/events/event_empty_widget.dart';
 import '../../widgets/events/event_search_widget.dart';
 import 'event_detail_screen.dart';
+import 'my_registered_events_screen.dart';
 
-class EventsScreen extends StatefulWidget {
+class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
 
   @override
-  State<EventsScreen> createState() => _EventsScreenState();
+  ConsumerState<EventsScreen> createState() => _EventsScreenState();
 }
 
-class _EventsScreenState extends State<EventsScreen> {
+class _EventsScreenState extends ConsumerState<EventsScreen> {
   String searchQuery = '';
   String selectedCategory = 'All';
   DateTime selectedDate = DateTime.now();
@@ -37,23 +41,32 @@ class _EventsScreenState extends State<EventsScreen> {
   void initState() {
     super.initState();
     events = List<EventModel>.from(EventData.events);
+
+    Future.microtask(() {
+      ref.read(eventRegistrationProvider.notifier).loadRegistrations();
+    });
   }
 
   List<EventModel> get filteredEvents {
     final results = events.where((event) {
-      final matchesCategory = selectedCategory == 'All' ||
-          event.category == selectedCategory;
+      final matchesCategory =
+          selectedCategory == 'All' || event.category == selectedCategory;
+
       final query = searchQuery.toLowerCase().trim();
+
       final matchesSearch = event.title.toLowerCase().contains(query) ||
           event.category.toLowerCase().contains(query) ||
           event.location.toLowerCase().contains(query) ||
           event.organizer.toLowerCase().contains(query);
+
       final eventDate = DateTime.tryParse(event.date);
+
       final matchesDate = !isDateFilterActive ||
           (eventDate != null &&
               eventDate.year == selectedDate.year &&
               eventDate.month == selectedDate.month &&
               eventDate.day == selectedDate.day);
+
       return matchesCategory && matchesSearch && matchesDate;
     }).toList();
 
@@ -61,32 +74,26 @@ class _EventsScreenState extends State<EventsScreen> {
     return results;
   }
 
-  void _toggleJoin(EventModel event) {
-    setState(() {
-      final index = events.indexWhere((item) => item.id == event.id);
-      if (index == -1) return;
-      final current = events[index];
-      final joining = !current.isJoined;
-      events[index] = current.copyWith(
-        isJoined: joining,
-        participants: current.participants + (joining ? 1 : -1),
-      );
-    });
-  }
-
   Future<void> _openEvent(EventModel event) async {
-    final result = await Navigator.push<bool>(
+    await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => EventDetailScreen(
-          event: event,
-          onJoin: () => _toggleJoin(event),
-        ),
+        builder: (_) => EventDetailScreen(event: event),
       ),
     );
-    if (result == true && mounted) {
-      setState(() {});
-    }
+
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openMyEvents() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const MyRegisteredEventsScreen(),
+      ),
+    );
+
+    if (mounted) setState(() {});
   }
 
   String _formatDate(DateTime date) {
@@ -99,6 +106,7 @@ class _EventsScreenState extends State<EventsScreen> {
       'Sabtu',
       'Minggu',
     ];
+
     const months = [
       'Januari',
       'Februari',
@@ -113,12 +121,18 @@ class _EventsScreenState extends State<EventsScreen> {
       'November',
       'Desember',
     ];
+
     return '${weekdays[date.weekday - 1]}, ${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
   @override
   Widget build(BuildContext context) {
     final results = filteredEvents;
+    final user = ref.watch(authProvider);
+    final registrations = ref.watch(eventRegistrationProvider);
+    final myRegistrationCount = user == null
+        ? 0
+        : registrations.where((item) => item.userId == user.id).length;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -133,13 +147,53 @@ class _EventsScreenState extends State<EventsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Campus Event Calendar',
-                      style: TextStyle(
-                        color: AppColors.burgundy,
-                        fontSize: 25,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Campus Event Calendar',
+                            style: TextStyle(
+                              color: AppColors.burgundy,
+                              fontSize: 25,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            IconButton(
+                              onPressed: _openMyEvents,
+                              icon: const Icon(
+                                Icons.confirmation_number_rounded,
+                                color: AppColors.burgundy,
+                                size: 27,
+                              ),
+                              tooltip: 'My Registered Events',
+                            ),
+                            if (myRegistrationCount > 0)
+                              Positioned(
+                                right: 2,
+                                top: 0,
+                                child: Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.pink,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    '$myRegistrationCount',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 6),
                     const Text(
@@ -247,6 +301,7 @@ class _EventsScreenState extends State<EventsScreen> {
                   itemCount: results.length,
                   itemBuilder: (context, index) {
                     final event = results[index];
+
                     return EventCardWidget(
                       event: event,
                       onTap: () => _openEvent(event),
