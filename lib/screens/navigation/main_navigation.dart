@@ -9,6 +9,7 @@ import '../../widgets/media/post_composer_sheet.dart';
 import '../activity/activity_screen.dart';
 import '../friends/friends_screen.dart';
 import '../home/home_screen.dart';
+import '../lost_found/lost_found_screen.dart';
 import '../profile/profile_screen.dart';
 import '../search/search_screen.dart';
 
@@ -27,15 +28,8 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
     'Search',
     'Create',
     'Activity',
+    'Lost & Found',
     'Profile',
-  ];
-
-  final List<IconData> _icons = [
-    Icons.home_rounded,
-    Icons.search_rounded,
-    Icons.add_circle_outline_rounded,
-    Icons.notifications_none_rounded,
-    Icons.person_outline_rounded,
   ];
 
   @override
@@ -57,7 +51,7 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
                 ),
               ),
               actions: [
-                if (_selectedIndex == 4) ...[
+                if (_selectedIndex == 5) ...[
                   _buildFriendsButton(),
                   IconButton(
                     icon: const Icon(
@@ -69,51 +63,46 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
                 ],
               ],
             ),
-      body: _selectedIndex == 0
-          ? const HomeScreen()
-          : _selectedIndex == 1
-              ? const SearchScreen()
-              : _selectedIndex == 2
-                  ? PostComposerSheet(
-                      authorName: user?.fullName ?? 'Otter Friend',
-                      authorAvatar:
-                          user?.avatar ?? AppConstants.pinkAvatarPath,
-                      asFullPage: true,
-                      onPublish: (result) async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        final activeUser = user ?? buildFallbackDemoUser();
+      body: switch (_selectedIndex) {
+        0 => const HomeScreen(),
+        1 => const SearchScreen(),
+        2 => PostComposerSheet(
+            authorName: user?.fullName ?? 'Otter Friend',
+            authorAvatar: user?.avatar ?? AppConstants.pinkAvatarPath,
+            asFullPage: true,
+            onPublish: (result) async {
+              final messenger = ScaffoldMessenger.of(context);
+              final activeUser = user ?? buildFallbackDemoUser();
 
-                        await ref
-                            .read(socialProfileProvider.notifier)
-                            .addProfilePost(
-                              author: activeUser,
-                              category: result.category,
-                              content: result.content,
-                              location: result.location,
-                              audience: result.audience,
-                              imagePaths: result.imagePaths,
-                              videoPath: result.videoPath,
-                            );
+              await ref.read(socialProfileProvider.notifier).addProfilePost(
+                    author: activeUser,
+                    category: result.category,
+                    content: result.content,
+                    location: result.location,
+                    audience: result.audience,
+                    imagePaths: result.imagePaths,
+                    videoPath: result.videoPath,
+                  );
 
-                        if (!mounted) return;
+              if (!mounted) return;
 
-                        setState(() {
-                          _selectedIndex = 0;
-                        });
+              setState(() {
+                _selectedIndex = 0;
+              });
 
-                        messenger.showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Postingan berhasil dipublikasikan!',
-                            ),
-                            backgroundColor: AppColors.success,
-                          ),
-                        );
-                      },
-                    )
-                  : _selectedIndex == 3
-                      ? const ActivityScreen()
-                      : const ProfileScreen(showAppBar: false),
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Postingan berhasil dipublikasikan!'),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+            },
+          ),
+        3 => const ActivityScreen(),
+        4 => const LostFoundScreen(),
+        5 => const ProfileScreen(showAppBar: false),
+        _ => const HomeScreen(),
+      },
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -127,9 +116,9 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
         unselectedItemColor: AppColors.textSecondary,
         selectedLabelStyle: const TextStyle(
           fontWeight: FontWeight.bold,
-          fontSize: 11,
+          fontSize: 10,
         ),
-        unselectedLabelStyle: const TextStyle(fontSize: 11),
+        unselectedLabelStyle: const TextStyle(fontSize: 10),
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_rounded),
@@ -146,6 +135,10 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
           BottomNavigationBarItem(
             icon: Icon(Icons.notifications_none_rounded),
             label: 'Activity',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.find_in_page_outlined),
+            label: 'Lost & Found',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline_rounded),
@@ -205,50 +198,6 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder(user) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              _icons[_selectedIndex],
-              size: 65,
-              color: AppColors.pink,
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Welcome to Otter.ly!',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: AppColors.burgundy,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              user == null
-                  ? 'Welcome to ${_titles[_selectedIndex]}'
-                  : 'Hello, ${user.fullName}!',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              '${_titles[_selectedIndex]} page is ready.',
-              style: const TextStyle(
-                color: AppColors.textDark,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
