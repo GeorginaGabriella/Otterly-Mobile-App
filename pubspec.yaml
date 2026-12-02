@@ -30,6 +30,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/onboarding/
+    - assets/images/stories/
     - assets/videos/
 
   fonts:

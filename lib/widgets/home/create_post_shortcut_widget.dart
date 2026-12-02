@@ -49,6 +49,30 @@ class CreatePostShortcutWidget extends StatelessWidget {
     );
   }
 
+  Widget _buildProfileAvatar() {
+    return ClipOval(
+      child: Image.asset(
+        'assets/images/stories/create_post_otter.png',
+        width: 44,
+        height: 44,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: 44,
+            height: 44,
+            color: AppColors.cream,
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.pets_rounded,
+              size: 25,
+              color: AppColors.burgundy,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -62,12 +86,7 @@ class CreatePostShortcutWidget extends StatelessWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                radius: 22,
-                backgroundImage: AssetImage(
-                  'assets/images/stories/create_post_otter.png',
-                ),
-              ),
+              _buildProfileAvatar(),
               const SizedBox(width: 12),
               Expanded(
                 child: GestureDetector(
@@ -96,7 +115,10 @@ class CreatePostShortcutWidget extends StatelessWidget {
               IconButton(
                 tooltip: 'Add photo',
                 onPressed: onPhotoTap ?? onTap,
-                icon: const Icon(Icons.image_outlined, color: AppColors.pink),
+                icon: const Icon(
+                  Icons.image_outlined,
+                  color: AppColors.pink,
+                ),
               ),
             ],
           ),
@@ -109,14 +131,22 @@ class CreatePostShortcutWidget extends StatelessWidget {
                 color: AppColors.pink,
                 onPressed: onPhotoTap ?? onTap,
               ),
-              Container(width: 1, height: 18, color: AppColors.border),
+              Container(
+                width: 1,
+                height: 18,
+                color: AppColors.border,
+              ),
               _buildShortcutChip(
                 icon: Icons.videocam_rounded,
                 label: 'Video',
                 color: AppColors.coral,
                 onPressed: onVideoTap ?? onTap,
               ),
-              Container(width: 1, height: 18, color: AppColors.border),
+              Container(
+                width: 1,
+                height: 18,
+                color: AppColors.border,
+              ),
               _buildShortcutChip(
                 icon: Icons.location_on_rounded,
                 label: 'Location',
