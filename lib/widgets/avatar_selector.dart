@@ -13,10 +13,10 @@ class AvatarSelector extends StatelessWidget {
   });
 
   static const List<String> avatars = [
-  AppConstants.otterMascotAvatarPath,
-  AppConstants.pinkAvatarPath,
-  AppConstants.blueAvatarPath,
-];
+    AppConstants.otterMascotAvatarPath,
+    AppConstants.pinkAvatarPath,
+    AppConstants.blueAvatarPath,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -32,70 +32,79 @@ class AvatarSelector extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: avatars.map((avatar) {
-            final isSelected = selectedAvatar == avatar;
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Shrink avatars to fit narrow phones instead of overflowing.
+            const maxSize = 105.0;
+            const gap = 16.0;
+            final fitSize =
+                (constraints.maxWidth - gap * (avatars.length - 1)) /
+                avatars.length;
+            final size = fitSize.clamp(56.0, maxSize);
 
-            return GestureDetector(
-              onTap: () => onChanged(avatar),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                padding: const EdgeInsets.all(5),
-                width: 105,
-                height: 105,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.white,
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.pink
-                        : AppColors.border,
-                    width: isSelected ? 3 : 1.5,
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    ClipOval(
-                      child: Image.asset(
-                        avatar,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    if (isSelected)
-                      const Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: CircleAvatar(
-                          radius: 14,
-                          backgroundColor: AppColors.pink,
-                          child: Icon(
-                            Icons.check,
-                            color: AppColors.white,
-                            size: 17,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < avatars.length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  _buildAvatarOption(avatars[i], size),
+                ],
+              ],
             );
-          }).toList(),
+          },
         ),
         const SizedBox(height: 8),
         const Center(
           child: Text(
             'Choose your favorite character!',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAvatarOption(String avatar, double size) {
+    final isSelected = selectedAvatar == avatar;
+
+    return GestureDetector(
+      onTap: () => onChanged(avatar),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.all(5),
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.white,
+          border: Border.all(
+            color: isSelected ? AppColors.pink : AppColors.border,
+            width: isSelected ? 3 : 1.5,
+          ),
+        ),
+        child: Stack(
+          children: [
+            ClipOval(
+              child: Image.asset(
+                avatar,
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+            if (isSelected)
+              const Positioned(
+                right: 0,
+                bottom: 0,
+                child: CircleAvatar(
+                  radius: 14,
+                  backgroundColor: AppColors.pink,
+                  child: Icon(Icons.check, color: AppColors.white, size: 17),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
