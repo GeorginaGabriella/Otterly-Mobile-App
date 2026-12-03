@@ -81,7 +81,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
     super.dispose();
   }
 
-  // Reusable dropdown widget
   Widget _buildDropdown({
     required String label,
     required String hint,
@@ -89,8 +88,7 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
-    // Prevent initialValue from referencing an item
-    // that does not exist in the dropdown list.
+
     final validValue = items.contains(value) ? value : null;
 
     return Column(
@@ -172,7 +170,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
     );
   }
 
-  // Terms and Conditions dialog
   Future<void> _showTerms() async {
     await showDialog<void>(
       context: context,
@@ -239,7 +236,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
     );
   }
 
-  // Register account
   Future<void> _submitForm() async {
     FocusScope.of(context).unfocus();
 
@@ -342,8 +338,7 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  // HEADER
+                  
                   Center(
                     child: Column(
                       children: [
@@ -380,7 +375,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 32),
 
-                  // PERSONAL INFORMATION
                   const Text(
                     'PERSONAL INFORMATION',
                     style: TextStyle(
@@ -464,7 +458,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 28),
 
-                  // ACADEMIC INFORMATION
                   const Text(
                     'ACADEMIC INFORMATION',
                     style: TextStyle(
@@ -477,7 +470,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 18),
 
-                  // FACULTY
                   _buildDropdown(
                     label: 'Faculty',
                     hint: 'Select your faculty',
@@ -510,7 +502,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 20),
 
-                  // ENTRY YEAR
                   _buildDropdown(
                     label: 'Entry Year',
                     hint: 'Select your entry year',
@@ -526,7 +517,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 28),
 
-                  // ACCOUNT SECURITY
                   const Text(
                     'ACCOUNT SECURITY',
                     style: TextStyle(
@@ -577,7 +567,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 28),
 
-                  // AVATAR
                   const Text(
                     'YOUR OTTER AVATAR',
                     style: TextStyle(
@@ -602,7 +591,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 25),
 
-                  // TERMS AND CONDITIONS
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -655,7 +643,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 22),
 
-                  // CREATE ACCOUNT BUTTON
                   PrimaryButton(
                     text: 'Create Account',
                     icon: Icons.person_add_alt_1,
@@ -665,7 +652,6 @@ String _selectedAvatar = AppConstants.otterMascotAvatarPath;
 
                   const SizedBox(height: 22),
 
-                  // LOGIN LINK
                   Center(
                     child: Wrap(
                       alignment: WrapAlignment.center,
