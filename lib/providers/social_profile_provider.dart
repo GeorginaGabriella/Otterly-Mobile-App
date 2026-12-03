@@ -32,9 +32,6 @@ class SocialProfileState {
       .where((s) => s.friendshipStatus == FriendshipStatus.requestedReceived)
       .toList();
 
-  /// Incoming requests the user should see. When "Friend Requests from
-  /// Mutuals Only" is enabled, requests from students who share no mutual
-  /// friends are filtered out.
   List<StudentProfileModel> get incomingRequests {
     final all = _allIncomingRequests;
     if (!privacy.allowRequestsFromMutualsOnly) return all;
@@ -99,9 +96,6 @@ class SocialProfileState {
   List<ProfilePostItem> postsForStudent(String studentId) =>
       posts.where((post) => post.authorId == studentId).toList();
 
-  /// Posts the active user is allowed to see, matched against [rawQuery]
-  /// (content, author, category, or location). Respects blocks, private
-  /// accounts, and post audience.
   List<ProfilePostItem> searchPosts(String rawQuery) {
     final query = rawQuery.trim().toLowerCase();
     return posts.where((post) {
@@ -212,7 +206,6 @@ class SocialProfileNotifier extends Notifier<SocialProfileState> {
         return;
       }
 
-      // Same user edited profile metadata; sync own post headers & privacy without reloading.
       final syncedPosts = state.posts.map((post) {
         if (!post.isOwnPost) return post;
         return post.copyWith(
@@ -250,7 +243,6 @@ class SocialProfileNotifier extends Notifier<SocialProfileState> {
 
     if (loadEpoch != _stateEpoch) return;
 
-    // Sync own post author display metadata when the user edits their profile.
     final syncedPosts = posts.map((post) {
       if (!post.isOwnPost) return post;
       return post.copyWith(
