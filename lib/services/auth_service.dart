@@ -25,7 +25,6 @@ class AuthService {
     ).join();
   }
 
-  // Demonstration only, not secure password hashing.
   String _demoDigest(String password, String salt) {
     return base64Encode(
       utf8.encode('$salt:$password'),
@@ -90,7 +89,6 @@ class AuthService {
           value: credential,
         );
       } catch (_) {
-        // Fallback to SharedPreferences on platforms without secure storage support.
       }
       await _storage.saveFallbackCredential(id, credential);
 
